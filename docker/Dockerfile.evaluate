@@ -1,0 +1,29 @@
+# Dockerfile for LLM Evaluation
+FROM python:3.11-slim
+
+WORKDIR /app
+
+# Install dependencies
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy environment file
+COPY .env .
+
+# Copy necessary code
+COPY evaluate.py .
+COPY agentic_environment/ ./agentic_environment/
+COPY navigator/ ./navigator/
+COPY dbpedia_judge/ ./dbpedia_judge/
+
+# Create data directory
+RUN mkdir -p /app/data
+
+# Set environment variables
+ENV PYTHONUNBUFFERED=1
+
+# Entry point
+ENTRYPOINT ["python", "evaluate.py"]
+
+# Default arguments
+CMD ["--model", "openai/gpt-4o-mini", "--start-index", "0", "--end-index", "10"]
